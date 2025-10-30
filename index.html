@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guardianes de Maipore</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Nunito (para un estilo redondeado y agradable) -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- Iconografía Lucide-React (usada a través de SVGs) -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <!-- Configuración de Tailwind para usar colores naturales y la fuente Nunito -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'maipore-green': '#386641', // Tono verde natural y profundo
+                        'maipore-blue': '#6A994E',  // Tono verde oliva/hoja
+                        'maipore-beige': '#F2E8C0', // Tono beige tierra
+                        'maipore-sky': '#A7C957', // Tono azul cielo suave
+                        'maipore-brown': '#BC4749', // Tono marrón rojizo
+                    },
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos base para la experiencia juvenil */
+        body {
+            background-color: #f7f7f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        #app-container {
+            max-width: 500px;
+            width: 100%;
+            min-height: 85vh;
+            background: linear-gradient(145deg, #ffffff 0%, #f9fdf5 100%);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Estilo para los botones animados (Burbuja) */
+        .btn-animated {
+            background-color: #A7C957;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 9999px;
+            font-weight: 700;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn-animated:hover {
+            background-color: #6A994E;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-animated:active {
+            transform: translateY(0);
+        }
+
+        .btn-animated::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            opacity: 0;
+            transform: translate(-50%, -50%);
+        }
+
+        .btn-animated:active::before {
+            width: 200%;
+            height: 200%;
+            transition: all 0.5s ease;
+            opacity: 1;
+        }
+
+        /* Estilo para el contenedor de la pantalla */
+        #main-content {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        /* Estilo para el Colibrí Guía */
+        #colibri-guide {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            cursor: pointer;
+            width: 150px;
+        }
+
+        /* Estilo para las tarjetas de juego */
+        .game-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+        }
+
+        .game-card:hover {
+            transform: translateY(-3px);
+        }
+
+        /* Estilo para la zona Zen (Reflexión) */
+        #zen-zone {
+            min-height: 400px;
+            background: linear-gradient(to bottom, #f0fff0, #e0f8e0);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .zen-phrase {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #386641;
+            margin-bottom: 30px;
+            opacity: 0;
+            animation: fadeInOut 10s infinite;
+        }
+
+        /* Animación para frases zen */
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(10px); }
+            10% { opacity: 1; transform: translateY(0); }
+            30% { opacity: 1; transform: translateY(0); }
+            40% { opacity: 0; transform: translateY(-10px); }
+            100% { opacity: 0; }
+        }
+
+        /* Animación de fondo de Home */
+        #home-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top right, #A7C957 0%, #6A994E 100%);
+            z-index: 0;
+            opacity: 0.1;
+            animation: gradientShift 20s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Estilo de la Planta (para el diseñador) */
+        #plant-designer-view {
+            width: 100%;
+            height: 250px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .plant-part {
+            position: absolute;
+            transition: all 0.5s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-4 sm:p-8">
+
+    <!-- Contenedor Principal de la App -->
+    <div id="app-container">
+
+        <!-- Barra de Navegación (Header) -->
+        <header class="p-4 bg-maipore-green text-white shadow-xl flex justify-between items-center rounded-t-xl z-20">
+            <h1 id="screen-title" class="text-xl font-black">Guardianes de Maipore</h1>
+            <div id="rewards-display" class="flex items-center space-x-2 bg-white text-maipore-green px-3 py-1 rounded-full shadow-inner">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-award"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17.726 21.054L12 17.5L6.273 21.054L8.523 12.89"/></svg>
+                <span id="medal-count" class="font-bold">0</span>
+            </div>
+        </header>
+
+        <!-- Contenido Principal Dinámico -->
+        <main id="main-content" class="p-4 sm:p-6 overflow-y-auto z-10"></main>
+
+        <!-- Colibrí Guía Flotante -->
+        <div id="colibri-guide" class="hidden md:block">
+            <div class="bg-maipore-beige text-maipore-green p-3 rounded-xl rounded-br-none shadow-xl border-2 border-maipore-green mb-1">
+                <p id="colibri-text" class="text-sm italic font-medium">¡Hola! Soy Colibri, tu guía. ¡Empecemos!</p>
+            </div>
+            <div class="text-6xl text-right">🦜</div>
+        </div>
+
+    </div>
+
+    <!-- Firebase SDKs y Lógica JavaScript -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Globales del Canvas (MANDATORIAS)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        // ARREGLO DE ERROR: Asegurar que la configuración se parsee correctamente o usar objeto vacío
+        let firebaseConfig = {};
+        try {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                firebaseConfig = JSON.parse(__firebase_config);
+            }
+        } catch (e) {
+            console.error("Error al parsear __firebase_config:", e);
+        }
+
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let app, db, auth, userId = null;
+        let isAuthReady = false;
+
+        // Estado de la Aplicación
+        let currentScreen = 'home';
+        const $mainContent = document.getElementById('main-content');
+        const $colibriText = document.getElementById('colibri-text');
+        const $screenTitle = document.getElementById('screen-title');
+        const $medalCount = document.getElementById('medal-count');
+
+        // Estado del Usuario
+        let userData = {
+            reflection: "Aún no has escrito tu reflexión.",
+            plantDesign: null,
+            userSolutions: "",
+            rewards: 0
+        };
+
+        // --- 1. Inicialización de Firebase y Autenticación ---
+
+        const initFirebase = async () => {
+            // VERIFICACIÓN CLAVE: Si la configuración está vacía, mostramos el error
+            if (Object.keys(firebaseConfig).length === 0 || !firebaseConfig.apiKey) {
+                console.error("Firebase no está configurado. La clave 'apiKey' es necesaria.");
+                // Mostrar error al usuario
+                $mainContent.innerHTML = `
+                    <div class="p-8 text-center text-maipore-brown bg-maipore-beige rounded-xl shadow-lg">
+                        <p class="font-black text-xl mb-4">¡Error de Conexión!</p>
+                        <p class="text-maipore-green">La configuración de Firebase no está disponible. No se podrá guardar el progreso.</p>
+                        <p class="text-sm mt-2">Puedes seguir jugando, pero el avance se perderá al cerrar.</p>
+                    </div>
+                `;
+                // Renderizar la pantalla de inicio sin listeners de DB
+                renderScreen('home');
+                return;
+            }
+
+            try {
+                setLogLevel('Debug');
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        userId = user.uid;
+                    } else {
+                        // Si no hay usuario y no hay token inicial, nos registramos anónimamente
+                        try {
+                            await signInAnonymously(auth);
+                            userId = auth.currentUser.uid;
+                        } catch (anonError) {
+                            console.error("Error al iniciar sesión anónimamente:", anonError);
+                            userId = crypto.randomUUID(); // Fallback ID
+                        }
+                    }
+                    isAuthReady = true;
+                    console.log("Firebase Auth Ready. User ID:", userId);
+
+                    // Una vez autenticado, cargar los datos
+                    setupDataListener();
+
+                    // Mostrar contenido si aún no se ha hecho
+                    if (currentScreen === 'home' || $mainContent.innerHTML === '') {
+                        renderScreen(currentScreen);
+                    }
+                });
+
+                // Autenticación inicial con token o anónima
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                }
+                // Si no hay token, onAuthStateChanged manejará el signInAnonymously si es necesario.
+
+
+            } catch (error) {
+                console.error("Error al inicializar Firebase o autenticar:", error);
+                $mainContent.innerHTML = `<p class="text-red-500 font-bold">Error al cargar la aplicación: ${error.message}</p>`;
+            }
+        };
+
+        // --- 2. Funciones de Base de Datos (Firestore) ---
+
+        const getPrivateDocRef = (docId) => {
+            if (!db || !userId) throw new Error("Database not ready.");
+            // Ruta: /artifacts/{appId}/users/{userId}/maipore_guardianes/{docId}
+            return doc(db, 'artifacts', appId, 'users', userId, 'maipore_guardianes', docId);
+        };
+
+        const setupDataListener = () => {
+            if (!db || !userId || !isAuthReady) return;
+
+            const profileRef = getPrivateDocRef('profile');
+
+            // Escuchar cambios en tiempo real
+            onSnapshot(profileRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    userData = {
+                        ...userData,
+                        ...data,
+                        plantDesign: data.plantDesign ? JSON.parse(data.plantDesign) : null // Parsear el diseño de planta
+                    };
+                    $medalCount.textContent = userData.rewards;
+                    console.log("Datos de usuario actualizados:", userData);
+
+                    // Si estamos en la pantalla de la planta, actualizarla inmediatamente
+                    if (currentScreen === 'design_plant') {
+                        renderPlantDesigner();
+                    }
+                    // Si estamos en la reflexión, actualizar el texto guardado
+                    if (currentScreen === 'reflection') {
+                        const reflectionArea = document.getElementById('user-reflection-text');
+                        if (reflectionArea) reflectionArea.value = userData.reflection;
+                    }
+                } else {
+                    // Inicializar el documento si no existe
+                    saveUserData({ rewards: 0 });
+                }
+            }, (error) => {
+                console.error("Error al escuchar datos:", error);
+            });
+        };
+
+        const saveUserData = async (updates) => {
+            if (!db || !userId || !isAuthReady) return console.error("Database not ready for saving.");
+
+            try {
+                // Serializar el diseño de planta si es parte de las actualizaciones
+                if (updates.plantDesign && typeof updates.plantDesign !== 'string') {
+                    updates.plantDesign = JSON.stringify(updates.plantDesign);
+                }
+
+                const profileRef = getPrivateDocRef('profile');
+                await setDoc(profileRef, updates, { merge: true });
+                console.log("Datos guardados con éxito.");
+            } catch (error) {
+                console.error("Error al guardar datos:", error);
+                showCustomMessage("¡Error de Guardado! 💾", "No se pudo guardar tu progreso. Inténtalo de nuevo.", "error");
+            }
+        };
+
+        // --- 3. Funciones de Navegación y Renderizado ---
+
+        const COLIBRI_DIALOGUE = {
+            home: "¡Bienvenido, Guardián! Presiona 'Comenzar' para iniciar tu misión.",
+            problem: "¡Observa! Aquí se explica por qué Maipore necesita de tu ayuda.",
+            impact: "Analiza bien este diario. Entender el impacto es el primer paso.",
+            reflection: "¡Es tu momento zen! Respira y reflexiona sobre tu papel.",
+            games: "¡A jugar! Cada juego es una lección y una medalla. ¡A divertirse!",
+            design_plant: "¡Crea tu propia vida! Diseña tu planta y guárdala.",
+            solutions: "Mira las soluciones. ¡Tú también puedes agregar las tuyas!",
+        };
+
+        const renderScreen = (screenName) => {
+            // Permitir renderizar sin autenticar solo si es la home o si ya falló Firebase.
+            if (!isAuthReady && screenName !== 'home' && (Object.keys(firebaseConfig).length === 0 || !firebaseConfig.apiKey)) {
+                 if (screenName === 'reflection') {
+                    document.getElementById('user-reflection-text').value = userData.reflection;
+                 }
+            }
+
+
+            currentScreen = screenName;
+            $mainContent.innerHTML = '';
+            $colibriText.textContent = COLIBRI_DIALOGUE[screenName] || "¡Sigue explorando, Guardián!";
+            $screenTitle.textContent = SCREEN_TITLES[screenName] || "Guardianes de Maipore";
+
+            document.getElementById('colibri-guide').classList.remove('hidden');
+
+            switch (screenName) {
+                case 'home':
+                    renderHome();
+                    break;
+                case 'problem':
+                    renderProblematic();
+                    break;
+                case 'impact':
+                    renderEnvironmentalImpact();
+                    break;
+                case 'reflection':
+                    renderReflectionZone();
+                    break;
+                case 'games':
+                    renderGamesZone();
+                    break;
+                case 'design_plant':
+                    renderPlantDesigner();
+                    break;
+                case 'solutions':
+                    renderSolutions();
+                    break;
+            }
+            $mainContent.scrollTop = 0; // Scroll to top on new screen
+        };
+
+        const SCREEN_TITLES = {
+            home: "Guardianes de Maipore",
+            problem: "La Problemática de Maipore",
+            impact: "Diario de Campo",
+            reflection: "Zona de Concientización",
+            games: "Zona de Juegos Ecológicos",
+            design_plant: "Diseña tu Planta Guardiana",
+            solutions: "Nuestras Soluciones",
+        };
+
+        // --- 4. Renderizado de Pantallas (Contenido) ---
+
+        // 1️⃣ Pantalla de Inicio
+        const renderHome = () => {
+            // Mostrar ID de Guardián solo si está disponible
+            const displayId = userId ? userId.substring(0, 8) + '...' : 'Cargando...';
+
+            $mainContent.innerHTML = `
+                <div id="home-background"></div>
+                <div class="p-8 text-center relative z-10 flex flex-col items-center justify-center min-h-[60vh]">
+                    <h2 class="text-5xl font-black text-maipore-green mb-4">Guardianes de Maipore</h2>
+                    <div class="text-7xl mb-6 animate-pulse">🏞️🏡</div>
+                    <p class="text-lg text-gray-700 mb-8 max-w-sm">
+                        “Bienvenido a Guardianes de Maipore, una app creada para proteger nuestra montaña y aprender a cuidar el ambiente mientras te diviertes.”
+                    </p>
+                    <button class="btn-animated text-xl" onclick="renderScreen('problem')">
+                        ¡Comenzar!
+                    </button>
+                    <div class="mt-4 text-sm text-maipore-green">
+                        <p>ID de Guardián: ${displayId}</p>
+                        <p>Total de Medallas: ${userData.rewards}</p>
+                    </div>
+                </div>
+            `;
+            // Simular sonido de bienvenida (canto de aves y brisa suave)
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioContext.state === 'suspended') { audioContext.resume(); } // For auto-play restrictions
+            console.log("Sonido de bienvenida: Canto de aves y brisa suave.");
+        };
+
+        // 2️⃣ Descripción de la Problemática
+        const renderProblematic = () => {
+            $mainContent.innerHTML = `
+                <h2 class="text-3xl font-bold text-maipore-green mb-6 border-b pb-2 border-maipore-blue">La Montaña Nos Llama</h2>
+                <div class="space-y-6 text-gray-700">
+                    <div class="bg-maipore-beige/50 p-4 rounded-xl shadow-md flex space-x-4">
+                        <div class="text-3xl text-maipore-brown">🌱</div>
+                        <div>
+                            <h3 class="font-bold text-xl text-maipore-green">¿Qué está pasando?</h3>
+                            <p>La ladera de nuestra montaña está sufriendo por la acumulación de basura y el desinterés. La belleza natural se opaca con escombros y la casona, nuestro patrimonio, muestra signos de abandono y deterioro.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-maipore-beige/50 p-4 rounded-xl shadow-md flex space-x-4">
+                        <div class="text-3xl text-maipore-green">🏡</div>
+                        <div>
+                            <h3 class="font-bold text-xl text-maipore-green">¿Por qué es importante?</h3>
+                            <p>La montaña y la casona son el pulmón verde y la memoria histórica de Maipore. Cuidarlas es proteger nuestra identidad, la biodiversidad local y garantizar un espacio sano para las futuras generaciones.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-maipore-beige/50 p-4 rounded-xl shadow-md flex space-x-4">
+                        <div class="text-3xl text-maipore-sky">💭</div>
+                        <div>
+                            <h3 class="font-bold text-xl text-maipore-green">¿Cómo nos afecta?</h3>
+                            <p>El descuido trae riesgos: erosión, plagas y pérdida de espacios de recreación. Los jóvenes perdemos un lugar de conexión con la naturaleza y un símbolo cultural. ¡El futuro de Maipore está en nuestras manos!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Imagen Ilustrativa de la ladera y la casona -->
+                <div class="w-full mt-6 rounded-xl overflow-hidden shadow-lg">
+                    <img src="https://placehold.co/800x200/A7C957/FFFFFF?text=Ladera+y+Casona+de+Maipore" onerror="this.onerror=null;this.src='https://placehold.co/800x200/A7C957/FFFFFF?text=Ladera+y+Casona+de+Maipore';" alt="Ilustración de la ladera de la montaña y la casona de Maipore" class="w-full h-auto object-cover">
+                </div>
+
+                <button class="btn-animated text-lg w-full mt-8" onclick="renderScreen('impact')">
+                    Reflexiona y Continúa
+                </button>
+            `;
+        };
+
+        // 3️⃣ Impacto Ambiental (Diario de Campo)
+        const renderEnvironmentalImpact = () => {
+            $mainContent.innerHTML = `
+                <div class="bg-maipore-beige p-6 rounded-xl shadow-inner border-2 border-maipore-blue/50" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxwYXR0ZXJuIGlkPSJsaW5lcyIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj4gPHBhdGggZD0iTSAwLDEgTCAyMCwxIiBzdHJva2U9IiNhMWM2OWQiIHN0cm9rZS1vcGFjaXR5PSIwLjUiIHN0cm9rZS13aWR0aD0iMSI+PC9wYXR0ZXJuPiA8cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2RpYXJ5KSI+IDwvcmVjdD48L3N2ZyUzZT');">
+                    <h2 class="text-2xl font-black text-maipore-green mb-4">Diario Interactivo de Maipore</h2>
+                    <p class="text-gray-700 italic mb-4">¡Pega aquí tus observaciones de campo o reflexiones sobre el impacto ambiental!</p>
+
+                    <textarea id="diary-entry" rows="8" class="w-full p-3 border border-maipore-sky rounded-lg focus:ring-2 focus:ring-maipore-blue focus:border-maipore-blue transition" placeholder="Escribe aquí los impactos que has notado, el daño a la fauna, o el deterioro de la casona..."></textarea>
+
+                    <div class="flex justify-around mt-4">
+                        <div class="text-4xl hover:scale-110 transition cursor-pointer" title="Humo contaminante">🏭</div>
+                        <div class="text-4xl hover:rotate-6 transition cursor-pointer" title="Pez saltando">🐠</div>
+                        <div class="text-4xl hover:animate-bounce transition cursor-pointer" title="Árbol en crecimiento">🌳</div>
+                    </div>
+
+                    <button class="btn-animated w-full mt-6" onclick="renderScreen('reflection')">
+                        Continuar a la Zona Zen
+                    </button>
+                </div>
+            `;
+        };
+
+        // 4️⃣ Espacio de Concientización y Reflexión
+        const ZEN_PHRASES = [
+            "Cuidar la naturaleza es cuidar de nosotros.",
+            "Cada acción cuenta, ¡sé parte del cambio!",
+            "El mejor momento para plantar un árbol fue hace 20 años. El segundo mejor momento es ahora.",
+            "La Tierra no es una herencia de nuestros padres, sino un préstamo de nuestros hijos.",
+            "Si de verdad amas la naturaleza, encontrarás la belleza en todas partes."
+        ];
+
+        const renderReflectionZone = () => {
+            $mainContent.innerHTML = `
+                <div id="zen-zone">
+                    <div class="text-7xl mb-4 animate-ping" style="animation-duration: 2s;">💧🧘‍♀️</div>
+                    <h2 class="text-3xl font-bold text-maipore-green mb-8">Un Momento de Paz</h2>
+
+                    <p id="current-zen-phrase" class="zen-phrase text-center max-w-sm"></p>
+
+                    <h3 class="font-bold text-xl text-maipore-brown mb-3">Mi Reflexión Personal</h3>
+                    <textarea id="user-reflection-text" rows="5" class="w-full max-w-md p-3 border border-gray-300 rounded-lg resize-none" placeholder="Escribe o graba tu propia reflexión sobre cómo puedes ayudar a Maipore...">${userData.reflection}</textarea>
+
+                    <button class="btn-animated mt-4" onclick="saveReflection()">
+                        Guardar Reflexión
+                    </button>
+                    <button class="mt-4 text-sm text-maipore-green hover:underline" onclick="renderScreen('games')">
+                        Ir a la Zona de Juegos
+                    </button>
+                </div>
+            `;
+
+            // Lógica para rotar frases zen
+            const $zenPhrase = document.getElementById('current-zen-phrase');
+            let phraseIndex = 0;
+            const updatePhrase = () => {
+                $zenPhrase.textContent = ZEN_PHRASES[phraseIndex];
+                phraseIndex = (phraseIndex + 1) % ZEN_PHRASES.length;
+            };
+            updatePhrase();
+            setInterval(updatePhrase, 5000); // Cambiar cada 5 segundos
+        };
+
+        const saveReflection = () => {
+            const reflectionText = document.getElementById('user-reflection-text').value;
+            userData.reflection = reflectionText;
+            saveUserData({ reflection: reflectionText });
+            showCustomMessage("¡Reflexión Guardada! ⭐", "Tu pensamiento ha sido guardado en tu perfil.", "success");
+        };
+
+
+        // 5️⃣ Zona de Juegos Ecológicos (Renderizador principal)
+        const renderGamesZone = () => {
+            $mainContent.innerHTML = `
+                <h2 class="text-3xl font-bold text-maipore-green mb-4">¡A Jugar y Aprender!</h2>
+                <div id="game-tabs" class="flex justify-around bg-maipore-beige p-1 rounded-xl shadow-inner mb-4">
+                    <button class="tab-btn w-1/3 p-2 rounded-lg font-bold text-maipore-brown bg-white shadow-md" data-game="nature_crush">Nature Crush</button>
+                    <button class="tab-btn w-1/3 p-2 rounded-lg font-bold text-maipore-green" data-game="fish_guardian">Pez Guardián</button>
+                    <button class="tab-btn w-1/3 p-2 rounded-lg font-bold text-maipore-green" data-game="memory">Memoria Natural</button>
+                </div>
+                <div id="game-area" class="min-h-[450px] bg-white p-4 rounded-xl shadow-lg flex justify-center items-center">
+                    <!-- El contenido del juego se renderizará aquí -->
+                </div>
+                <button class="btn-animated w-full mt-4 text-sm" onclick="renderScreen('design_plant')">
+                    Terminar de Jugar e Ir a Diseñar
+                </button>
+            `;
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.tab-btn').forEach(b => {
+                        b.classList.remove('bg-white', 'text-maipore-brown', 'shadow-md');
+                        b.classList.add('text-maipore-green');
+                    });
+                    e.target.classList.add('bg-white', 'text-maipore-brown', 'shadow-md');
+                    e.target.classList.remove('text-maipore-green');
+                    const gameId = e.target.getAttribute('data-game');
+                    switch (gameId) {
+                        case 'nature_crush': renderNatureCrush(); break;
+                        case 'fish_guardian': renderFishGuardian(); break;
+                        case 'memory': renderMemoryGame(); break;
+                    }
+                });
+            });
+
+            // Iniciar con el primer juego
+            document.querySelector('.tab-btn').click();
+        };
+
+        // 🧩 Juego 1: Nature Crush (Simplificado)
+        const renderNatureCrush = () => {
+            const $gameArea = document.getElementById('game-area');
+            $gameArea.innerHTML = `
+                <div class="text-center w-full">
+                    <p class="text-lg font-bold text-maipore-green mb-3">Nature Crush (Match-3)</p>
+                    <div id="crush-grid" class="grid grid-cols-5 gap-1 mx-auto" style="max-width: 250px;"></div>
+                    <div id="crush-info" class="mt-4 p-2 bg-maipore-beige rounded-lg text-sm text-maipore-brown font-medium">
+                        Combina 3 o más figuras para obtener un dato curioso.
+                    </div>
+                </div>
+            `;
+            const $grid = document.getElementById('crush-grid');
+            const ELEMENTS = ['🌿', '🌸', '💧', '🐟', '🌳'];
+            let grid = [];
+            let score = 0;
+            let currentSelection = [];
+            let matchCount = 0;
+
+            const CURIOSITIES = [
+                "¿Sabías que los árboles pueden comunicarse entre sí por sus raíces?",
+                "Un solo árbol puede absorber hasta 22 kg de CO2 al año.",
+                "Menos del 3% del agua del planeta es dulce, ¡y la necesitamos para vivir!",
+                "La casona de Maipore es un tesoro histórico. ¡Cuidarla es valorar nuestro pasado!",
+                "La ladera funciona como un 'pulmón' filtrando el aire de la ciudad.",
+            ];
+
+            const createGrid = () => {
+                grid = [];
+                for (let i = 0; i < 25; i++) { // 5x5 grid
+                    grid.push({
+                        id: i,
+                        type: ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)],
+                        element: createCell(i)
+                    });
+                    $grid.appendChild(grid[i].element);
+                }
+            };
+
+            const createCell = (id) => {
+                const cell = document.createElement('div');
+                cell.className = 'w-10 h-10 flex items-center justify-center text-xl bg-white rounded-md shadow-sm transition hover:scale-105 cursor-pointer';
+                cell.dataset.id = id;
+                cell.onclick = () => selectCell(id);
+                return cell;
+            };
+
+            const drawGrid = () => {
+                grid.forEach(cell => {
+                    cell.element.textContent = cell.type;
+                    cell.element.classList.remove('border-2', 'border-maipore-brown');
+                    if (currentSelection.includes(cell.id)) {
+                        cell.element.classList.add('border-2', 'border-maipore-brown');
+                    }
+                });
+            };
+
+            const selectCell = (id) => {
+                if (currentSelection.length === 0) {
+                    currentSelection.push(id);
+                } else if (currentSelection.includes(id)) {
+                    currentSelection = [];
+                } else if (Math.abs(currentSelection[0] - id) === 1 || Math.abs(currentSelection[0] - id) === 5) {
+                    // Celdas adyacentes (horizontal o vertical)
+                    swapCells(currentSelection[0], id);
+                    currentSelection = [];
+                } else {
+                    currentSelection = [id]; // Nueva selección si no son adyacentes
+                }
+                drawGrid();
+            };
+
+            const swapCells = (id1, id2) => {
+                [grid[id1].type, grid[id2].type] = [grid[id2].type, grid[id1].type];
+                checkMatches();
+            };
+
+            const checkMatches = () => {
+                let matched = new Set();
+
+                // Simple check for 3 in a row (horizontal and vertical only, no complex gravity)
+                const checkLine = (index, delta, limit) => {
+                    let type = grid[index].type;
+                    let line = [index];
+                    for (let i = 1; i < 5; i++) {
+                        let nextIndex = index + i * delta;
+                        if (nextIndex >= 0 && nextIndex < 25 && nextIndex % 5 !== limit && grid[nextIndex].type === type) {
+                            line.push(nextIndex);
+                        } else {
+                            break;
+                        }
+                    }
+                    if (line.length >= 3) {
+                        line.forEach(i => matched.add(i));
+                    }
+                };
+
+                for (let i = 0; i < 25; i++) {
+                    // Check Horizontal (limit = 0 to prevent wrap-around)
+                    if (i % 5 < 3) checkLine(i, 1, 0);
+                    // Check Vertical
+                    if (Math.floor(i / 5) < 3) checkLine(i, 5, -1);
+                }
+
+                if (matched.size > 0) {
+                    matched.forEach(id => {
+                        grid[id].type = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)]; // Reemplazar con nuevo
+                    });
+                    drawGrid();
+                    score += matched.size;
+                    matchCount++;
+
+                    if (matchCount % 5 === 0) {
+                        showCustomMessage("¡Dato Curioso! 💡", CURIOSITIES[(matchCount / 5 - 1) % CURIOSITIES.length], "info");
+                        gainMedal();
+                    }
+                    setTimeout(checkMatches, 300); // Check again after replacement
+                }
+            };
+
+            createGrid();
+            drawGrid();
+        };
+
+        // 🐠 Juego 2: Pez Guardián
+        const renderFishGuardian = () => {
+            const $gameArea = document.getElementById('game-area');
+            $gameArea.innerHTML = `
+                <div class="text-center w-full">
+                    <p class="text-lg font-bold text-maipore-green mb-3">Pez Guardián (Esquiva la Basura)</p>
+                    <canvas id="fish-canvas" width="300" height="300" class="bg-blue-300 rounded-lg shadow-inner border-4 border-maipore-sky"></canvas>
+                    <div id="fish-info" class="mt-4 p-2 bg-maipore-beige rounded-lg text-sm text-maipore-brown font-medium">
+                        Usa las flechas (o arrastra en móvil) para guiar al pez y esquivar la basura.
+                    </div>
+                </div>
+            `;
+
+            const canvas = document.getElementById('fish-canvas');
+            const ctx = canvas.getContext('2d');
+            let gameLoopInterval, trashInterval;
+
+            const game = {
+                running: true,
+                score: 0,
+                level: 1,
+                trashSpeed: 2,
+                trashFrequency: 2000
+            };
+
+            const fish = {
+                x: canvas.width / 2,
+                y: canvas.height - 50,
+                size: 20,
+                dx: 0
+            };
+
+            let trash = [];
+            const TRASH_ICONS = ['🗑️', '🧴', '🛍️', ' tire'];
+
+            const drawFish = () => {
+                ctx.font = `${fish.size}px sans-serif`;
+                ctx.fillText('🐠', fish.x - fish.size / 2, fish.y);
+            };
+
+            const drawTrash = () => {
+                trash.forEach(t => {
+                    ctx.font = `${t.size}px sans-serif`;
+                    ctx.fillText(t.icon, t.x - t.size / 2, t.y);
+                });
+            };
+
+            const updateGame = () => {
+                if (!game.running) return;
+
+                // Mover Pez
+                fish.x += fish.dx;
+                fish.x = Math.max(0, Math.min(canvas.width, fish.x)); // Limitar a los bordes
+
+                // Mover Basura
+                trash = trash.map(t => ({...t, y: t.y + game.trashSpeed}));
+                trash = trash.filter(t => t.y < canvas.height); // Eliminar basura que sale de la pantalla
+
+                // Colisiones
+                trash.forEach((t, index) => {
+                    if (
+                        fish.x < t.x + t.size / 2 &&
+                        fish.x + fish.size / 2 > t.x - t.size / 2 &&
+                        fish.y < t.y + t.size / 2 &&
+                        fish.y + fish.size / 2 > t.y - t.size / 2
+                    ) {
+                        endGame();
+                        trash.splice(index, 1); // Eliminar después de la colisión
+                        showCustomMessage("¡Oh no! 😔", "Evita lanzar residuos, ¡el mar también necesita respirar!", "error");
+                    }
+                });
+
+                // Limpiar y Redibujar
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                drawFish();
+                drawTrash();
+            };
+
+            const spawnTrash = () => {
+                if (!game.running) return;
+                trash.push({
+                    x: Math.random() * canvas.width,
+                    y: 0,
+                    size: 25,
+                    icon: TRASH_ICONS[Math.floor(Math.random() * TRASH_ICONS.length)]
+                });
+
+                game.score++;
+                if (game.score % 20 === 0) { // Subir nivel cada 20 basuras esquivadas
+                    game.level++;
+                    game.trashSpeed *= 1.1; // Aumentar velocidad
+                    game.trashFrequency = Math.max(500, game.trashFrequency * 0.9); // Aumentar frecuencia
+                    clearInterval(trashInterval);
+                    trashInterval = setInterval(spawnTrash, game.trashFrequency);
+                    showCustomMessage("¡Nivel Subido! 🚀", `Nivel ${game.level}: ¡El mar se pone más rápido!`, "info");
+                    gainMedal();
+                }
+            };
+
+            const startGame = () => {
+                fish.x = canvas.width / 2;
+                fish.y = canvas.height - 50;
+                game.running = true;
+                game.score = 0;
+                game.level = 1;
+                game.trashSpeed = 2;
+                game.trashFrequency = 2000;
+                trash = [];
+
+                gameLoopInterval = setInterval(updateGame, 30);
+                trashInterval = setInterval(spawnTrash, game.trashFrequency);
+            };
+
+            const endGame = () => {
+                game.running = false;
+                clearInterval(gameLoopInterval);
+                clearInterval(trashInterval);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = 'red';
+                ctx.font = '24px Nunito';
+                ctx.textAlign = 'center';
+                ctx.fillText(`¡Atrapado! Puntos: ${game.score}`, canvas.width / 2, canvas.height / 2);
+                ctx.fillText(`Presiona ENTER para Reiniciar`, canvas.width / 2, canvas.height / 2 + 30);
+
+                // Esperar ENTER para reiniciar
+                document.addEventListener('keydown', function restart(e) {
+                    if (e.key === 'Enter') {
+                        startGame();
+                        document.removeEventListener('keydown', restart);
+                    }
+                });
+            };
+
+            // Controles de teclado
+            document.addEventListener('keydown', (e) => {
+                if (game.running) {
+                    if (e.key === 'ArrowLeft') fish.dx = -5;
+                    else if (e.key === 'ArrowRight') fish.dx = 5;
+                }
+            });
+            document.addEventListener('keyup', (e) => {
+                if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') fish.dx = 0;
+            });
+
+            // Controles táctiles (Arrastrar)
+            let touchStartX = 0;
+            canvas.addEventListener('touchstart', (e) => {
+                touchStartX = e.touches[0].clientX;
+            });
+            canvas.addEventListener('touchmove', (e) => {
+                if (!game.running) return;
+                const touchX = e.touches[0].clientX;
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                fish.x = (touchX - rect.left) * scaleX;
+                e.preventDefault(); // Prevenir el scroll
+            });
+
+            startGame();
+        };
+
+        // 🧠 Juego 3: Memoria Natural
+        const renderMemoryGame = () => {
+            const $gameArea = document.getElementById('game-area');
+            $gameArea.innerHTML = `
+                <div class="text-center w-full">
+                    <p class="text-lg font-bold text-maipore-green mb-3">Memoria Natural</p>
+                    <div id="memory-grid" class="grid grid-cols-4 gap-2 mx-auto" style="max-width: 300px;"></div>
+                    <div id="memory-info" class="mt-4 p-2 bg-maipore-beige rounded-lg text-sm text-maipore-brown font-medium">
+                        Parejas encontradas: <span id="pairs-found">0</span> / 6
+                    </div>
+                </div>
+            `;
+            const $grid = document.getElementById('memory-grid');
+            const $pairsFound = document.getElementById('pairs-found');
+            const MEMORY_ICONS = [
+                { icon: '🏔️', tip: "Protege la cima de la montaña, evita la erosión." },
+                { icon: '🍂', tip: "Las hojas caídas alimentan el suelo, no las quemes." },
+                { icon: '🐝', tip: "Las abejas son vitales, no uses pesticidas tóxicos." },
+                { icon: '🗑️', tip: "¡Recicla! Separa los residuos correctamente." },
+                { icon: '💧', tip: "Cierra el grifo, cada gota cuenta para Maipore." },
+                { icon: '🏡', tip: "La casona es un patrimonio, reporta cualquier daño." }
+            ];
+
+            let cards = [];
+            let flippedCards = [];
+            let lockBoard = false;
+            let pairsFound = 0;
+
+            const initializeCards = () => {
+                cards = [...MEMORY_ICONS, ...MEMORY_ICONS].map((item, index) => ({
+                    ...item,
+                    id: index,
+                    isFlipped: false,
+                    isMatched: false
+                }));
+                // Mezclar cartas (Fisher-Yates)
+                for (let i = cards.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [cards[i], cards[j]] = [cards[j], cards[i]];
+                }
+                drawCards();
+            };
+
+            const drawCards = () => {
+                $grid.innerHTML = '';
+                cards.forEach(card => {
+                    const cardElement = document.createElement('div');
+                    cardElement.className = `w-16 h-16 flex items-center justify-center text-3xl rounded-lg shadow-md transition transform duration-300 cursor-pointer ${card.isMatched ? 'bg-maipore-sky/50' : card.isFlipped ? 'bg-white' : 'bg-maipore-green hover:scale-105'}`;
+                    cardElement.dataset.id = card.id;
+                    cardElement.textContent = card.isFlipped || card.isMatched ? card.icon : '❓';
+                    if (!card.isMatched) {
+                        cardElement.onclick = () => flipCard(card.id);
+                    }
+                    $grid.appendChild(cardElement);
+                });
+            };
+
+            const flipCard = (id) => {
+                if (lockBoard) return;
+                const card = cards.find(c => c.id === id);
+                if (card.isFlipped || card.isMatched) return;
+
+                card.isFlipped = true;
+                flippedCards.push(card);
+                drawCards();
+
+                if (flippedCards.length === 2) {
+                    lockBoard = true;
+                    setTimeout(checkForMatch, 1000);
+                }
+            };
+
+            const checkForMatch = () => {
+                const [card1, card2] = flippedCards;
+                const isMatch = card1.icon === card2.icon;
+
+                if (isMatch) {
+                    card1.isMatched = true;
+                    card2.isMatched = true;
+                    pairsFound++;
+                    $pairsFound.textContent = pairsFound;
+                    showCustomMessage("¡Pareja Encontrada! 💡", card1.tip, "success");
+                    gainMedal();
+
+                    if (pairsFound === MEMORY_ICONS.length) {
+                        setTimeout(() => showCustomMessage("¡Juego Terminado! 🏆", "¡Eres un campeón de la memoria ecológica!", "info"), 500);
+                    }
+                } else {
+                    card1.isFlipped = false;
+                    card2.isFlipped = false;
+                }
+
+                flippedCards = [];
+                lockBoard = false;
+                drawCards();
+            };
+
+            initializeCards();
+        };
+
+        // 6️⃣ Diseña tu Planta
+        const renderPlantDesigner = () => {
+            $mainContent.innerHTML = `
+                <h2 class="text-3xl font-bold text-maipore-green mb-4">¡Diseña tu Planta Guardiana!</h2>
+                <div id="plant-designer-view">
+                    <div id="plant-base" class="plant-part absolute bottom-0"></div>
+                    <div id="plant-stem" class="plant-part absolute bottom-0"></div>
+                    <div id="plant-leaves" class="plant-part absolute bottom-0"></div>
+                    <div id="plant-decor" class="plant-part absolute bottom-0"></div>
+                    <div id="plant-pot" class="plant-part absolute bottom-0"></div>
+                </div>
+
+                <div class="bg-maipore-beige p-4 rounded-xl shadow-inner space-y-4">
+                    <h3 class="font-bold text-xl text-maipore-brown">Opciones de Diseño</h3>
+                    <div class="flex items-center justify-between">
+                        <label class="font-medium text-maipore-green">Color de Maceta:</label>
+                        <input type="color" id="pot-color-picker" value="#BC4749" class="w-10 h-10 rounded-full border-2 border-maipore-brown" onchange="updatePlantDesign()">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <label class="font-medium text-maipore-green">Color de Hojas:</label>
+                        <input type="color" id="leaf-color-picker" value="#6A994E" class="w-10 h-10 rounded-full border-2 border-maipore-green" onchange="updatePlantDesign()">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <label class="font-medium text-maipore-green">Estilo Decorativo:</label>
+                        <select id="decor-style-select" class="p-2 border rounded-lg" onchange="updatePlantDesign()">
+                            <option value="none">Ninguno</option>
+                            <option value="rainbow">Arcoíris 🌈</option>
+                            <option value="sun">Sol Brillante ☀️</option>
+                            <option value="ladybug">Mariquita 🐞</option>
+                        </select>
+                    </div>
+
+                    <button class="btn-animated w-full mt-4" onclick="savePlantDesign()">
+                        Guardar Diseño (y Obtener Medalla)
+                    </button>
+                    <button class="w-full mt-2 text-sm text-maipore-green hover:underline" onclick="renderScreen('solutions')">
+                        Ver Soluciones
+                    </button>
+                </div>
+            `;
+            // Cargar el diseño guardado o el default
+            loadPlantDesign();
+        };
+
+        const loadPlantDesign = () => {
+            // Valores por defecto
+            const defaultDesign = {
+                potColor: '#BC4749',
+                leafColor: '#6A994E',
+                decor: 'none',
+            };
+
+            const design = userData.plantDesign || defaultDesign;
+
+            document.getElementById('pot-color-picker').value = design.potColor;
+            document.getElementById('leaf-color-picker').value = design.leafColor;
+            document.getElementById('decor-style-select').value = design.decor;
+
+            // Renderizar la planta
+            updatePlantDesign();
+        };
+
+        const updatePlantDesign = () => {
+            const potColor = document.getElementById('pot-color-picker').value;
+            const leafColor = document.getElementById('leaf-color-picker').value;
+            const decor = document.getElementById('decor-style-select').value;
+
+            // Actualizar el objeto de diseño en memoria
+            userData.plantDesign = { potColor, leafColor, decor };
+
+            const $pot = document.getElementById('plant-pot');
+            const $stem = document.getElementById('plant-stem');
+            const $leaves = document.getElementById('plant-leaves');
+            const $decor = document.getElementById('plant-decor');
+
+            // 1. Maceta
+            $pot.innerHTML = `
+                <div style="background-color: ${potColor}; width: 120px; height: 80px; border-radius: 0 0 15px 15px; position: relative;">
+                    <div style="background-color: ${potColor}; height: 10px; width: 140px; border-radius: 5px 5px 0 0; position: absolute; top: -10px; left: -10px;"></div>
+                </div>
+            `;
+
+            // 2. Tierra/Base
+            document.getElementById('plant-base').innerHTML = `
+                <div style="background-color: #6D4C3D; width: 120px; height: 10px; border-radius: 50% 50% 0 0; position: absolute; bottom: 80px;"></div>
+            `;
+
+            // 3. Tallo
+            $stem.innerHTML = `<div style="background-color: #795548; width: 10px; height: 50px; position: absolute; bottom: 90px; border-radius: 5px;"></div>`;
+
+            // 4. Hojas
+            $leaves.innerHTML = `
+                <div style="position: absolute; bottom: 130px; transform: translateX(-20px) rotate(-20deg); color: ${leafColor}; font-size: 50px;">🌿</div>
+                <div style="position: absolute; bottom: 135px; transform: translateX(20px) rotate(20deg); color: ${leafColor}; font-size: 50px;">🌿</div>
+                <div style="position: absolute; bottom: 150px; transform: rotate(0deg); color: ${leafColor}; font-size: 50px;">🌼</div>
+            `;
+
+            // 5. Decoración
+            let decorContent = '';
+            if (decor === 'rainbow') decorContent = `<div style="position: absolute; top: -20px; left: -100px; font-size: 40px;">🌈</div>`;
+            if (decor === 'sun') decorContent = `<div style="position: absolute; top: -40px; right: -80px; font-size: 40px;">☀️</div>`;
+            if (decor === 'ladybug') decorContent = `<div style="position: absolute; bottom: 80px; left: 10px; font-size: 20px;">🐞</div>`;
+            $decor.innerHTML = decorContent;
+        };
+
+        const savePlantDesign = () => {
+            const designToSave = {
+                ...userData.plantDesign,
+                potColor: document.getElementById('pot-color-picker').value,
+                leafColor: document.getElementById('leaf-color-picker').value,
+                decor: document.getElementById('decor-style-select').value,
+            };
+            saveUserData({ plantDesign: designToSave });
+            gainMedal();
+            showCustomMessage("¡Planta Guardada! 🪴", "Tu Guardián Verde ha sido guardado en tu perfil. ¡Excelente trabajo!", "success");
+        };
+
+
+        // 7️⃣ Soluciones a la Problemática
+        const renderSolutions = () => {
+            $mainContent.innerHTML = `
+                <h2 class="text-3xl font-bold text-maipore-green mb-4">Mural de Soluciones</h2>
+
+                <div class="space-y-4">
+                    <div class="solution-card bg-white p-4 rounded-xl shadow-lg border-l-4 border-maipore-green">
+                        <div class="text-3xl mb-2">🌳</div>
+                        <h3 class="font-bold text-xl text-maipore-green">Reforestación Activa</h3>
+                        <p class="text-gray-700">Plantar árboles nativos para estabilizar la ladera y recuperar el ecosistema. ¡Más verde, menos erosión!</p>
+                    </div>
+                    <div class="solution-card bg-white p-4 rounded-xl shadow-lg border-l-4 border-maipore-blue">
+                        <div class="text-3xl mb-2">🚮</div>
+                        <h3 class="font-bold text-xl text-maipore-green">Manejo Adecuado de Residuos</h3>
+                        <p class="text-gray-700">Crear puntos de reciclaje y organizar jornadas de limpieza con la comunidad.</p>
+                    </div>
+                    <div class="solution-card bg-white p-4 rounded-xl shadow-lg border-l-4 border-maipore-sky">
+                        <div class="text-3xl mb-2">🏡</div>
+                        <h3 class="font-bold text-xl text-maipore-green">Restauración de la Casona</h3>
+                        <p class="text-gray-700">Promover la conservación y el uso de la casona como centro cultural y educativo.</p>
+                    </div>
+                </div>
+
+                <div class="mt-8 p-4 bg-maipore-beige rounded-xl shadow-inner">
+                    <h3 class="font-bold text-xl text-maipore-brown">¡Agrega tu propia idea!</h3>
+                    <textarea id="user-solution-text" rows="3" class="w-full p-3 border rounded-lg" placeholder="¿Qué harías tú para salvar Maipore?">${userData.userSolutions}</textarea>
+                    <button class="btn-animated w-full mt-3" onclick="saveUserSolution()">
+                        Enviar Mi Idea
+                    </button>
+                </div>
+
+                <div class="text-center mt-10 p-6 bg-maipore-green text-white rounded-xl shadow-2xl animate-pulse">
+                    <h2 class="text-3xl font-black mb-2">¡Felicidades, Guardián de Maipore!</h2>
+                    <p class="text-lg">Has aprendido que pequeñas acciones crean grandes cambios.</p>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button class="text-sm text-maipore-green hover:underline" onclick="renderScreen('home')">
+                        Volver al inicio
+                    </button>
+                </div>
+            `;
+            // Cargar solución guardada
+            document.getElementById('user-solution-text').value = userData.userSolutions;
+        };
+
+        const saveUserSolution = () => {
+            const userSolutionText = document.getElementById('user-solution-text').value;
+            userData.userSolutions = userSolutionText;
+            saveUserData({ userSolutions: userSolutionText });
+            gainMedal();
+            showCustomMessage("¡Idea Enviada! 💡", "Tu solución es valiosa. ¡Gracias por participar!", "success");
+        };
+
+        // --- 8. Funciones de Recompensa y Mensajes ---
+
+        const gainMedal = () => {
+            if (!isAuthReady || !db || !userId) {
+                showCustomMessage("¡Error de Recompensa! 💔", "No se puede guardar la medalla sin conexión a la base de datos.", "error");
+                return;
+            }
+            const newRewards = (userData.rewards || 0) + 1;
+            userData.rewards = newRewards;
+            saveUserData({ rewards: newRewards });
+        };
+
+        // Función de Mensaje Personalizado (en lugar de alert)
+        const showCustomMessage = (title, message, type = "info") => {
+            let bgColor = 'bg-maipore-sky';
+            let icon = 'ℹ️';
+
+            if (type === 'success') {
+                bgColor = 'bg-maipore-green';
+                icon = '✅';
+            } else if (type === 'error') {
+                bgColor = 'bg-maipore-brown';
+                icon = '❌';
+            }
+
+            const messageBox = document.createElement('div');
+            messageBox.className = `fixed top-0 left-1/2 -translate-x-1/2 mt-4 p-4 rounded-xl text-white shadow-2xl transition-all duration-300 transform scale-0 ${bgColor} z-[999]`;
+            messageBox.innerHTML = `<p class="font-bold text-lg">${icon} ${title}</p><p class="text-sm">${message}</p>`;
+
+            document.body.appendChild(messageBox);
+
+            // Animación
+            setTimeout(() => { messageBox.classList.remove('scale-0'); messageBox.classList.add('scale-100'); }, 10);
+            setTimeout(() => { messageBox.classList.remove('scale-100'); messageBox.classList.add('scale-0'); }, 3000);
+            setTimeout(() => { messageBox.remove(); }, 3300);
+        };
+
+        // --- 9. Inicialización General ---
+
+        window.onload = () => {
+            // Exponer funciones necesarias al scope global para onclick
+            window.renderScreen = renderScreen;
+            window.updatePlantDesign = updatePlantDesign;
+            window.savePlantDesign = savePlantDesign;
+            window.saveReflection = saveReflection;
+            window.saveUserSolution = saveUserSolution;
+            window.showCustomMessage = showCustomMessage;
+            window.gainMedal = gainMedal;
+
+            initFirebase();
+        };
+    </script>
+</body>
+</html>
